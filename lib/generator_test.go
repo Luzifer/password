@@ -17,8 +17,10 @@ func TestInsecurePasswords(t *testing.T) {
 		`sdgAFfgADTSgafoa`: "password without numeric characters was accepte",
 
 		`cKTn5mQXfasdS6qy`: "password with pattern asd was accepted",
+		`cKTn5mQXfS6qyasd`: "password with pattern asd was accepted (end)",
 		`cKTn5mQXfdsaS6qy`: "password with pattern dsa was accepted",
 		`cKTn5mQXf345S6qy`: "password with pattern 345 was accepted",
+		`cKTn5mQXfS6qy345`: "password with pattern 345 was accepted (end)",
 		`cKTn5mQXf987S6qy`: "password with pattern 987 was accepted",
 		`cKTn5mQXfabcS6qy`: "password with pattern abc was accepted",
 		`cKTn5mQXfcbaS6qy`: "password with pattern cba was accepted",

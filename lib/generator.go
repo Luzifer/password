@@ -117,7 +117,7 @@ func (*SecurePassword) hasCharacterRepetition(password string) bool {
 }
 
 func (s *SecurePassword) hasInsecurePattern(password string) bool {
-	for i := 0; i < len(password)-checkPatternLength; i++ {
+	for i := 0; i <= len(password)-checkPatternLength; i++ {
 		slice := password[i : i+checkPatternLength] // Extract an 3 char slice to check
 		for _, pattern := range s.insecurePattern {
 			if strings.Contains(pattern, slice) {
