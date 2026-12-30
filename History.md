@@ -1,3 +1,17 @@
+# 2.5.6 / 2026-12-31
+
+> [!WARNING]
+> This release fixes GHSA-932x-8g7v-79gr which caused the HIBP check to always report passwords as not breached. Updating the CLI, server, or library is advised, especially when using the CLI's `--check-hibp` flag or the library's `CheckHIBPPasswordHash` function.
+
+  * fix: comparison against HIBP password API had wrong comparison
+  * fix: detect pattern at end of password
+  * chore(deps): update alpine docker tag to v3.25.1 (#397)
+  * chore(deps): update dependency eslint-plugin-vue to v10.14.0 (#401)
+  * chore(deps): update dependency globals to v17.15.1 (#403)
+  * chore(deps): update typescript-eslint monorepo to v8.77.0 (#402)
+  * fix(deps): update dependency vue-i18n to v11.7.1 (#406)
+  * fix(deps): update dependency vue to v3.5.48 (#399)
+
 # 2.5.5 / 2026-12-18
 
   * chore(deps): update alpine docker tag to v3.25.0 (#383)
