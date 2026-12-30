@@ -30,8 +30,11 @@ var ErrPasswordInBreach = errors.New("given password is known to HaveIBeenPwned"
 //
 // See more details at https://haveibeenpwned.com/API/v2#PwnedPasswords
 func CheckHIBPPasswordHash(password string) (err error) {
-	fullHash := fmt.Sprintf("%x", sha1.Sum([]byte(password))) //#nosec:G401 // See crypto/sha1 import
-	checkHash := fullHash[:hibpHashLen]
+	var (
+		fullHash   = fmt.Sprintf("%x", sha1.Sum([]byte(password))) //#nosec:G401 // See crypto/sha1 import
+		checkHash  = fullHash[:hibpHashLen]
+		hashSuffix = strings.ToUpper(fullHash[hibpHashLen:])
+	)
 
 	ctx, cancel := context.WithTimeout(context.TODO(), hibpTimeout)
 	defer cancel()
@@ -40,6 +43,8 @@ func CheckHIBPPasswordHash(password string) (err error) {
 	if err != nil {
 		return fmt.Errorf("creating HTTP request: %w", err)
 	}
+
+	req.Header.Set("User-Agent", "Luzifer/password (+https://github.com/Luzifer/password)")
 
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
@@ -51,16 +56,24 @@ func CheckHIBPPasswordHash(password string) (err error) {
 		}
 	}()
 
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("unexpected status HTTP%d", resp.StatusCode)
+	}
+
 	// Response format:
 	// 0018A45C4D1DEF81644B54AB7F969B88D65:1
 	// 00D4F6E8FA6EECAD2A3AA415EEC418D38EC:2
 
 	scanner := bufio.NewScanner(resp.Body)
 	for scanner.Scan() {
-		if strings.HasPrefix(scanner.Text(), fullHash) {
+		if strings.HasPrefix(scanner.Text(), hashSuffix) {
 			// We don't care for the exact number but only for a match
 			return ErrPasswordInBreach
 		}
+	}
+
+	if err = scanner.Err(); err != nil {
+		return fmt.Errorf("scanning responses: %w", err)
 	}
 
 	return nil
